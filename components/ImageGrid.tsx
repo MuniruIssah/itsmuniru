@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
 type PostImage = {
@@ -15,6 +15,8 @@ interface ImageGridProps {
 
 export default function ImageGrid({ images }: ImageGridProps) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [slide, setSlide] = useState(0);
+  const trackRef = useRef<HTMLDivElement>(null);
   const count = images.length;
 
   const openModal = (index: number) => setActiveIndex(index);
@@ -66,23 +68,58 @@ export default function ImageGrid({ images }: ImageGridProps) {
     </button>
   );
 
+  const onTrackScroll = () => {
+    const track = trackRef.current;
+    if (!track) return;
+    setSlide(Math.round(track.scrollLeft / track.clientWidth));
+  };
+
   return (
     <div className="mb-3" onClick={(e)=>e.stopPropagation()}>
-      {/* Image Grid */}
+      {/* Single image — same treatment at every size */}
       {count === 1 && (
         <div className="rounded-lg overflow-hidden h-[30vh] md:h-[40vh]">
           {renderImage(images[0], 0)}
         </div>
       )}
 
+      {/* Mobile: swipeable carousel, one image per view */}
+      {count > 1 && (
+        <div className="md:hidden">
+          <div
+            ref={trackRef}
+            onScroll={onTrackScroll}
+            className="flex snap-x snap-mandatory overflow-x-auto rounded-lg [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {images.map((img, index) => (
+              <div key={index} className="w-full shrink-0 snap-center h-[30vh]">
+                {renderImage(img, index)}
+              </div>
+            ))}
+          </div>
+          <div className="mt-2 flex justify-center gap-1.5">
+            {images.map((_, index) => (
+              <span
+                key={index}
+                aria-hidden
+                className={`size-1.5 rounded-full transition-colors ${
+                  index === slide ? "bg-foreground" : "bg-muted-foreground/40"
+                }`}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Desktop: grid */}
       {count === 2 && (
-        <div className="grid grid-cols-2 gap-1 rounded-lg overflow-hidden h-[30vh] md:h-[40vh]">
+        <div className="hidden md:grid grid-cols-2 gap-1 rounded-lg overflow-hidden h-[40vh]">
           {images.map((img, index) => renderImage(img, index))}
         </div>
       )}
 
       {count === 3 && (
-        <div className="grid grid-cols-2 grid-rows-2  gap-1 rounded-lg overflow-hidden h-[30vh] md:h-[40vh]">
+        <div className="hidden md:grid grid-cols-2 grid-rows-2 gap-1 rounded-lg overflow-hidden h-[40vh]">
           <div className="col-span-1 row-span-2">
             {renderImage(images[0], 0)}
           </div>
@@ -95,7 +132,7 @@ export default function ImageGrid({ images }: ImageGridProps) {
       )}
 
       {count >= 4 && (
-        <div className="grid grid-cols-2 grid-rows-2 gap-1 rounded-lg overflow-hidden h-[30vh] md:h-[40vh]">
+        <div className="hidden md:grid grid-cols-2 grid-rows-2 gap-1 rounded-lg overflow-hidden h-[40vh]">
           {images.slice(0, 4).map((img, index) => renderImage(img, index))}
         </div>
       )}

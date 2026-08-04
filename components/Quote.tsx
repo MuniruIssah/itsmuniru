@@ -1,13 +1,31 @@
 import { QuoteIcon } from "lucide-react"; // You can use any icon set you prefer
 
-const Quote = async () => {
-  const quoteResponse = await fetch("https://zenquotes.io/api/random", {
-    cache: "no-store",
-  });
-  const quote: { q: string; a: string; h: string }[] =
-    await quoteResponse.json();
+type QuoteData = { q: string; a: string };
 
-  const currentQuote = quote[0];
+const FALLBACK: QuoteData = {
+  q: "Simplicity is the soul of efficiency.",
+  a: "Austin Freeman",
+};
+
+const getQuote = async (): Promise<QuoteData> => {
+  try {
+    // zenquotes is a third party — never let it take the page down with it.
+    const response = await fetch("https://zenquotes.io/api/random", {
+      cache: "no-store",
+      signal: AbortSignal.timeout(3000),
+    });
+
+    if (!response.ok) return FALLBACK;
+
+    const quotes: QuoteData[] = await response.json();
+    return quotes?.[0]?.q ? quotes[0] : FALLBACK;
+  } catch {
+    return FALLBACK;
+  }
+};
+
+const Quote = async () => {
+  const currentQuote = await getQuote();
 
   return (
     <div className="max-w-xl mx-auto mt-10 p-6 rounded-xl shadow-2xl border border-neutral-800 bg-gradient-to-br from-green-600 via-emerald-600 to-teal-600 text-white relative">

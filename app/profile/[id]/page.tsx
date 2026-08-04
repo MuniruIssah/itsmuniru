@@ -4,7 +4,8 @@ import Post from "@/components/Post";
 import RelatedProfiles from "@/components/RelatedProfiles";
 import StickyBack from "@/components/StickyBack";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { currentStack, tempPost } from "@/data";
+import RoleTab from "@/components/RoleTab";
+import { currentStack, roles, tempPost } from "@/data";
 import { posts } from "@/data/posts";
 import { profiles } from "@/data/profiles";
 import { notFound, redirect } from "next/navigation";
@@ -40,12 +41,14 @@ const SingleProfile = async ({
     (item) => item.tags?.includes(id) && !item.parentPost
   );
 
+  const role = roles[id];
+
   return (
     <PageLayout
       languagesAndFrameworks={languagesAndFrameworks}
       toolsAndOthers={tools}
     >
-      <div className="items-center max-w-xl lg:max-w-md xl:max-w-xl mx-auto min-h-screen   gap-6  font-[family-name:var(--font-geist-sans)] border-x  overflow-y-auto">
+      <div className="items-center max-w-xl lg:max-w-md xl:max-w-xl mx-auto min-h-screen   gap-6  font-[family-name:var(--font-geist-sans)] border-x  overflow-y-auto pb-24 lg:pb-0">
         <StickyBack type="profile" title={profile.name} />
 
         <div className="">
@@ -58,13 +61,23 @@ const SingleProfile = async ({
             <TabsTrigger value="experience" className="flex-1">
               Feed
             </TabsTrigger>
-            {/* <TabsTrigger value="project" className="flex-1">
-              Projects
-            </TabsTrigger>
-            <TabsTrigger value="stack" className="flex-1">
-              Stack
-            </TabsTrigger> */}
+            {role && (
+              <TabsTrigger value="role" className="flex-1">
+                Role
+              </TabsTrigger>
+            )}
           </TabsList>
+
+          {role && (
+            <TabsContent value="role">
+              <RoleTab
+                role={role}
+                company={profile.name}
+                languagesAndFrameworks={languagesAndFrameworks}
+                toolsAndOthers={tools}
+              />
+            </TabsContent>
+          )}
           <TabsContent value="experience">
             <div>
               {profilePosts.slice(0, 2).map((item, index) => (

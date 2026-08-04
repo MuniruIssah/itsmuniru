@@ -11,7 +11,7 @@ export const profiles: IProfile[] = [
     avatarUrl: "/images/missah.png",
     coverGradient:"bg-linear-to-r from-gray-500 to-slate-200",
     description:
-      "A Fullstack Applications Developer with 6 years of experience building healthcare and banking products — recently at ViuHealth.",
+      "A Fullstack Applications Developer with 7 years of experience building healthcare and banking products — recently at PenseHealth.",
     infoOrLink: [
       {
         icon: <BriefcaseBusiness size={18} />,
@@ -28,7 +28,7 @@ export const profiles: IProfile[] = [
           />
         ),
         label: "Resume",
-        link:"/Issah-Muniru-Resume-2024.pdf"
+        link:"/Issah-Muniru-Resume.pdf"
       },
       {
         icon: (
@@ -51,10 +51,38 @@ export const profiles: IProfile[] = [
 
     ],
     stats: [
-      { value: 6, label: "Years of Experience" },
+      { value: 7, label: "Years of Experience" },
       { value: 4, label: "Companies Worked At" },
     ],
     tabs: ["projects", "companies", "stack"],
+  },
+  {
+    name: "PenseHealth",
+    handle: "pensehealth",
+    coverGradient: "bg-linear-to-r from-slate-900 to-blue-200",
+    avatarUrl: "/images/pensehealth-logo.png",
+    description:
+      "Pense Health simplifies clinical trial enrollment for sponsors, sites, and patients. Streamline referrals, accelerate timelines, and maximize ROI with HIPAA-compliant tools.",
+    infoOrLink: [
+      {
+        icon: <Globe size={18} />,
+        label: "Website",
+        link: "https://www.pensehealth.com",
+      },
+      {
+        icon: <MapPin size={18} />,
+        label: "New York, USA",
+      },
+      {
+        icon: <RiUserSettingsLine size={18} />,
+        label: "Senior Software Engineer",
+      },
+    ],
+    stats: [
+      { value: 1, label: "Year" },
+      { value: 2, label: "Projects" },
+    ],
+    tabs: ["all", "projects", "stack"],
   },
   {
     name: "GTBank Ghana",
@@ -104,7 +132,7 @@ export const profiles: IProfile[] = [
       },
       {
         icon: <RiUserSettingsLine size={18} />,
-        label: "Sofware Engineering Consultant",
+        label: "Software Engineering Consultant",
       },
 
     ],
@@ -190,7 +218,7 @@ export const profiles: IProfile[] = [
       },
       {
         icon: <RiUserSettingsLine size={18} />,
-        label: "FullStack Developer",
+        label: "Full Stack Developer",
       },
 
     ],

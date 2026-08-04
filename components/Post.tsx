@@ -1,7 +1,7 @@
 "use client";
 import { IPost } from "@/types";
 import { MessageCircle, Pin } from "lucide-react";
-import React from "react";
+import React, { useRef } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import ImageGrid from "./ImageGrid";
 import Link from "next/link";
@@ -30,9 +30,43 @@ const PostItem = ({
 }) => {
   const router = useRouter();
   const replyCount = getReplyCount(post.id);
+  const pointerDownAt = useRef<{ x: number; y: number } | null>(null);
+
+  const handlePointerDown = (event: React.PointerEvent) => {
+    pointerDownAt.current = { x: event.clientX, y: event.clientY };
+  };
+
+  const handleClick = (event: React.MouseEvent) => {
+    // Let links, buttons and other interactive children handle their own clicks.
+    if (
+      (event.target as HTMLElement).closest(
+        "a,button,input,textarea,select,[role='button']"
+      )
+    ) {
+      return;
+    }
+
+    // Don't navigate when the click was the end of a text selection.
+    if (window.getSelection()?.toString().trim()) return;
+
+    // Or the end of a drag — a selection that ended outside this element
+    // leaves no selected text but still shouldn't open the post.
+    const down = pointerDownAt.current;
+    if (
+      down &&
+      (Math.abs(event.clientX - down.x) > 4 ||
+        Math.abs(event.clientY - down.y) > 4)
+    ) {
+      return;
+    }
+
+    router.push(`/post/${post.id}`);
+  };
+
   return (
     <div
-      onClick={() => router.push(`/post/${post.id}`)}
+      onPointerDown={handlePointerDown}
+      onClick={handleClick}
       className={`flex gap-3 items-stretch px-4 md:px-6  ${
         post.pinned ? "bg-zinc-900" : ""
       }`}

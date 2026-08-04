@@ -9,8 +9,16 @@ import { mallyAbout, mallyBackendThread, mallyFrontendThread } from "./posts/mal
 import { origoThread } from "./posts/origohealth";
 import { maeThread, trialViuThread, viuhealthBackendThread, viuhealthCIThread, viuhealthWebAppsThread } from "./posts/viuhealth";
 import {  gtbankThreads } from "./posts/gtbank";
+import {
+  penseAboutThread,
+  penseAdminThread,
+  penseDashboardThread,
+} from "./posts/pensehealth";
 
 export const posts: IPost[] = [
+  ...penseAdminThread,
+  ...penseDashboardThread,
+  ...penseAboutThread,
   ...mallyFrontendThread,
   ...mallyBackendThread,
   ...mallyAbout,
