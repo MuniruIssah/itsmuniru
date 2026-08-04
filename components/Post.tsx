@@ -1,7 +1,7 @@
 "use client";
 import { IPost } from "@/types";
 import { MessageCircle, Pin } from "lucide-react";
-import React, { useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import ImageGrid from "./ImageGrid";
 import Link from "next/link";
@@ -31,6 +31,28 @@ const PostItem = ({
   const router = useRouter();
   const replyCount = getReplyCount(post.id);
   const pointerDownAt = useRef<{ x: number; y: number } | null>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const href = `/post/${post.id}`;
+
+  // router.push doesn't prefetch the way <Link> does, so the route was only
+  // fetched once the user clicked. Warm it as soon as the post is on screen.
+  useEffect(() => {
+    const card = cardRef.current;
+    if (!card) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          router.prefetch(href);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "200px" }
+    );
+
+    observer.observe(card);
+    return () => observer.disconnect();
+  }, [href, router]);
 
   const handlePointerDown = (event: React.PointerEvent) => {
     pointerDownAt.current = { x: event.clientX, y: event.clientY };
@@ -60,11 +82,13 @@ const PostItem = ({
       return;
     }
 
-    router.push(`/post/${post.id}`);
+    router.push(href);
   };
 
   return (
     <div
+      ref={cardRef}
+      onPointerEnter={() => router.prefetch(href)}
       onPointerDown={handlePointerDown}
       onClick={handleClick}
       className={`flex gap-3 items-stretch px-4 md:px-6  ${

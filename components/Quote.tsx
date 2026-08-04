@@ -9,9 +9,11 @@ const FALLBACK: QuoteData = {
 
 const getQuote = async (): Promise<QuoteData> => {
   try {
-    // zenquotes is a third party — never let it take the page down with it.
+    // Cached for an hour rather than no-store: an uncached fetch here made
+    // every post page dynamic and put a third-party round trip in front of
+    // each navigation.
     const response = await fetch("https://zenquotes.io/api/random", {
-      cache: "no-store",
+      next: { revalidate: 3600 },
       signal: AbortSignal.timeout(3000),
     });
 

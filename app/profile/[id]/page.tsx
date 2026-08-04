@@ -11,6 +11,14 @@ import { profiles } from "@/data/profiles";
 import { notFound, redirect } from "next/navigation";
 import React from "react";
 
+// Prerender every company profile. The personal handle is excluded because it
+// redirects to "/", which can't be statically generated.
+export function generateStaticParams() {
+  return profiles
+    .filter((profile) => profile.handle !== "ningen_dewa_nai")
+    .map((profile) => ({ id: profile.handle }));
+}
+
 const SingleProfile = async ({
   params,
 }: {
