@@ -11,11 +11,11 @@ export const profiles: IProfile[] = [
     avatarUrl: "/images/missah.png",
     coverGradient:"bg-linear-to-r from-gray-500 to-slate-200",
     description:
-      "A Fullstack Applications Developer with 7 years of experience building healthcare and banking products — recently at PenseHealth.",
+      "A Senior Fullstack Applications Developer with 7 years of experience building healthcare and banking products — recently at PenseHealth.",
     infoOrLink: [
       {
         icon: <BriefcaseBusiness size={18} />,
-        label: "Applications Developer",
+        label: "Senior Fullstack Applications Developer",
       },
       {
         icon: (
@@ -28,7 +28,7 @@ export const profiles: IProfile[] = [
           />
         ),
         label: "Resume",
-        link:"/Issah-Muniru-Resume.pdf"
+        link:"/Issah-Muniru-Resume-2026.pdf"
       },
       {
         icon: (

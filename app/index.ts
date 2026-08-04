@@ -19,7 +19,7 @@ async function main() {
         name: 'Issah Muniru',
         handle: "ningen_dewa_nai",
         avatarUrl:"/images/issah.jpg",
-        description: "A Fullstack Applications Developer with 7 years of experience building healthcare and banking products — recently at PenseHealth.",
+        description: "A Senior Fullstack Applications Developer with 7 years of experience building healthcare and banking products — recently at PenseHealth.",
 
     };
 

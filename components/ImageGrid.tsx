@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 
 type PostImage = {
   src: string;
@@ -17,22 +18,66 @@ export default function ImageGrid({ images }: ImageGridProps) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [slide, setSlide] = useState(0);
   const trackRef = useRef<HTMLDivElement>(null);
+  const modalTrackRef = useRef<HTMLDivElement>(null);
+  // Index the modal still has to scroll to before its own scroll position is trustworthy.
+  const pendingScrollRef = useRef<number | null>(null);
   const count = images.length;
+  const isOpen = activeIndex !== null;
 
-  const openModal = (index: number) => setActiveIndex(index);
+  const openModal = (index: number) => {
+    pendingScrollRef.current = index;
+    setActiveIndex(index);
+  };
   const closeModal = () => setActiveIndex(null);
 
-  const nextImage = () => {
-    if (activeIndex !== null) {
-      setActiveIndex((activeIndex + 1) % count);
+  // Drive the modal by scrolling its track, so buttons and swipes share one source of truth.
+  const goTo = (index: number) => {
+    const target = (index + count) % count;
+    const track = modalTrackRef.current;
+    if (!track) {
+      setActiveIndex(target);
+      return;
     }
+    // Wrapping past the ends would smooth-scroll the whole track — jump instead.
+    const wrapped = activeIndex !== null && Math.abs(target - activeIndex) > 1;
+    track.scrollTo({
+      left: target * track.clientWidth,
+      behavior: wrapped ? "auto" : "smooth",
+    });
+  };
+
+  const nextImage = () => {
+    if (activeIndex !== null) goTo(activeIndex + 1);
   };
 
   const prevImage = () => {
-    if (activeIndex !== null) {
-      setActiveIndex((activeIndex - 1 + count) % count);
-    }
+    if (activeIndex !== null) goTo(activeIndex - 1);
   };
+
+  const onModalScroll = () => {
+    const track = modalTrackRef.current;
+    if (!track || pendingScrollRef.current !== null) return;
+    setActiveIndex(Math.round(track.scrollLeft / track.clientWidth));
+  };
+
+  // Jump the freshly-mounted track to the image that was tapped.
+  useEffect(() => {
+    if (!isOpen) return;
+    const track = modalTrackRef.current;
+    if (!track || pendingScrollRef.current === null) return;
+    track.scrollLeft = pendingScrollRef.current * track.clientWidth;
+    pendingScrollRef.current = null;
+  }, [isOpen]);
+
+  // Don't let the page scroll behind the modal.
+  useEffect(() => {
+    if (!isOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [isOpen]);
 
   // Keyboard Events
   useEffect(() => {
@@ -56,14 +101,14 @@ export default function ImageGrid({ images }: ImageGridProps) {
     <button
       key={index}
       onClick={() => openModal(index)}
-      className={`w-full h-full focus:outline-none ${extraClasses}`}
+      className={`block w-full h-full focus:outline-none ${extraClasses}`}
     >
       <Image
         src={img.src}
         alt={img.alt}
         width={400}
         height={400}
-        className="object-cover w-full h-full"
+        className="block object-cover w-full h-full"
       />
     </button>
   );
@@ -137,42 +182,77 @@ export default function ImageGrid({ images }: ImageGridProps) {
         </div>
       )}
 
-      {/* Modal with Arrows */}
+      {/* Modal: swipeable carousel with arrow controls */}
       {activeIndex !== null && (
         <div
-          className="fixed inset-0 bg-black/80 flex items-center justify-center z-50"
-          onClick={closeModal}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Image ${activeIndex + 1} of ${count}`}
+          className="fixed inset-0 bg-black/90 z-60"
         >
+          {/* Swipe track — one image per view, snapped */}
           <div
-            className="relative max-w-full max-h-full"
-            onClick={(e) => e.stopPropagation()}
+            ref={modalTrackRef}
+            onScroll={onModalScroll}
+            className="flex h-full snap-x snap-mandatory overflow-x-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
-            <Image
-              src={images[activeIndex].src}
-              alt={images[activeIndex].alt}
-              width={800}
-              height={800}
-              className="rounded-lg object-contain max-w-screen max-h-screen"
-            />
-            {/* Prev Button */}
-            {count > 1 && (
-              <>
-                {/* <button
-                  onClick={prevImage}
-                  className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/60 text-white p-2 rounded-full hover:bg-black/80 focus:outline-none"
-                >
-                  ←
-                </button> */}
-                {/* Next Button */}
-                {/* <button
-                  onClick={nextImage}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/60 text-white p-2 rounded-full hover:bg-black/80 focus:outline-none"
-                >
-                  →
-                </button> */}
-              </>
-            )}
+            {images.map((img, index) => (
+              <div
+                key={index}
+                className="flex w-full h-full shrink-0 snap-center items-center justify-center p-4"
+                onClick={closeModal}
+              >
+                <Image
+                  src={img.src}
+                  alt={img.alt}
+                  width={1600}
+                  height={1600}
+                  className="rounded-lg object-contain max-w-full max-h-full w-auto h-auto"
+                  onClick={(e) => e.stopPropagation()}
+                />
+              </div>
+            ))}
           </div>
+
+          <button
+            onClick={closeModal}
+            aria-label="Close"
+            className="absolute top-3 right-3 bg-black/60 text-white p-2 rounded-full hover:bg-black/80 focus:outline-none"
+          >
+            <X size={20} />
+          </button>
+
+          {count > 1 && (
+            <>
+              <button
+                onClick={prevImage}
+                aria-label="Previous image"
+                className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/60 text-white p-2 rounded-full hover:bg-black/80 focus:outline-none"
+              >
+                <ChevronLeft size={24} />
+              </button>
+              <button
+                onClick={nextImage}
+                aria-label="Next image"
+                className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/60 text-white p-2 rounded-full hover:bg-black/80 focus:outline-none"
+              >
+                <ChevronRight size={24} />
+              </button>
+
+              <div className="absolute inset-x-0 bottom-4 flex justify-center gap-1.5">
+                {images.map((_, index) => (
+                  <button
+                    key={index}
+                    onClick={() => goTo(index)}
+                    aria-label={`Go to image ${index + 1}`}
+                    className={`size-1.5 rounded-full transition-colors ${
+                      index === activeIndex ? "bg-white" : "bg-white/40"
+                    }`}
+                  />
+                ))}
+              </div>
+            </>
+          )}
         </div>
       )}
     </div>

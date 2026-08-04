@@ -8,31 +8,24 @@ interface IRoleTab {
   toolsAndOthers: IStack[];
 }
 
-const SkillGroup = ({
-  name,
-  items,
-  chipClass,
-}: {
-  name: string;
-  items: IStack[];
-  chipClass: string;
-}) => {
+const SkillGroup = ({ name, items }: { name: string; items: IStack[] }) => {
   if (items.length === 0) return null;
 
   return (
     <div className="flex flex-col gap-2">
       <span className="text-[13px] text-muted-foreground">{name}</span>
-      <div className="flex flex-wrap gap-2">
+      {/* Plain labels, not chips — nothing here is clickable, so nothing should look it. */}
+      <ul className="mt-1 flex flex-wrap gap-x-5 gap-y-3.5">
         {items.map((item) => (
-          <span
+          <li
             key={item.label}
-            className={`flex items-center gap-2 rounded-full px-3 py-1.5 text-[13.5px] ${chipClass}`}
+            className="flex items-center gap-2 text-muted-foreground"
           >
-            {item.icon}
-            {item.label}
-          </span>
+            <span className="shrink-0 text-foreground/70">{item.icon}</span>
+            <span className="text-[13.5px]">{item.label}</span>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   );
 };
@@ -74,13 +67,8 @@ const RoleTab = (props: IRoleTab) => {
           <SkillGroup
             name="Languages & Frameworks"
             items={languagesAndFrameworks}
-            chipClass="bg-slate-800"
           />
-          <SkillGroup
-            name="Tools & Others"
-            items={toolsAndOthers}
-            chipClass="bg-stone-800"
-          />
+          <SkillGroup name="Tools & Others" items={toolsAndOthers} />
         </div>
       </section>
     </div>

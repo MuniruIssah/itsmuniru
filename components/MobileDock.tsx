@@ -38,8 +38,10 @@ const MobileDock = ({ toolsPanel, sideProjectsPanel }: IMobileDock) => {
 
   const active = TABS.find((tab) => tab.id === (open ?? "profile"));
 
+  // `contents` keeps this wrapper out of the shell's flex row — otherwise its
+  // gap-x-8 leaves dead space to the right of the feed on mobile.
   return (
-    <div className="lg:hidden">
+    <div className="contents lg:hidden">
       {open && (
         <div
           role="dialog"

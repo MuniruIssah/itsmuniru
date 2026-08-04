@@ -22,7 +22,7 @@ const SinglePost = async ({ params }: { params: Promise<{ id: string }> }) => {
 
   return (
     <PostPageLayout>
-      <div className="items-center  w-xl mx-auto min-h-screen gap-6  font-[family-name:var(--font-geist-sans)] border-x overflow-y-auto pb-24 lg:pb-0 pb-24 lg:pb-0">
+      <div className="items-center w-full max-w-xl mx-auto h-full gap-6 font-[family-name:var(--font-geist-sans)] border-x overflow-y-auto pb-24 lg:pb-0">
         <div className="w-full">
           <StickyBack type="post" />
           <MainPost {...post} />

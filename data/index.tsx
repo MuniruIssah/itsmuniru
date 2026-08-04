@@ -527,14 +527,17 @@ export interface ISideProject {
   period?: string;
   description: string;
   link?: string;
+  logo?: string;
 }
 
-// TODO: descriptions for Suufii, HealthTech Ghana and Emmoa are placeholders.
 const sideProjects: ISideProject[] = [
   {
-    name: "Suufii Ecosystem",
+    name: "Ruuh",
     kind: "Building",
-    description: "Ruuh and the rest of the Suufii ecosystem",
+    period: "2026",
+    description: "Digital tools for the Tariqa Tijaniyya",
+    link: "https://ruuh.pages.dev",
+    logo: "/images/ruuh-mark.png",
   },
   {
     name: "Mova",
@@ -542,6 +545,7 @@ const sideProjects: ISideProject[] = [
     period: "2025 – 2026",
     description: "On-demand moving and delivery platform",
     link: "https://www.movanow.co/",
+    logo: "/images/mova-icon.png",
   },
   {
     name: "Mally Health",
@@ -549,16 +553,7 @@ const sideProjects: ISideProject[] = [
     period: "2025 – 2026",
     description: "Care management platform",
     link: "https://www.mallyhealth.com/",
-  },
-  {
-    name: "HealthTech Ghana",
-    kind: "Community",
-    description: "Health technology work in Ghana",
-  },
-  {
-    name: "Emmoa Foundation",
-    kind: "Non-profit",
-    description: "Foundation work",
+    logo: "/images/mally-health-logo.png",
   },
 ];
 
@@ -568,11 +563,11 @@ const tempProfile: IProfile = {
   handle: "ningen_dewa_nai",
   avatarUrl: "/images/issah.jpg",
   description:
-    "A Fullstack Applications Developer with 7 years of experience building healthcare and banking products — recently at PenseHealth.",
+    "A Senior Fullstack Applications Developer with 7 years of experience building healthcare and banking products — recently at PenseHealth.",
   infoOrLink: [
     {
       icon: <BriefcaseBusiness size={18} />,
-      label: "Applications Developer",
+      label: "Senior Fullstack Applications Developer",
     },
   ],
   stats: [

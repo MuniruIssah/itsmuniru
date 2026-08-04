@@ -6,30 +6,21 @@ interface IStackPanels {
   toolsAndOthers: IStack[];
 }
 
-const StackCard = ({
-  title,
-  items,
-  chipClass,
-}: {
-  title: string;
-  items: IStack[];
-  chipClass: string;
-}) => (
-  <div className="border rounded-xl p-3 py-5">
-    <div className="flex flex-col gap-2">
-      <span className="text-xl font-bold">{title}</span>
-      <div className="flex gap-2 flex-wrap mt-2">
-        {items.map((item) => (
-          <div
-            key={item.label}
-            className={`flex items-center gap-2 rounded-full py-1 px-2 sm:py-1.5 sm:px-3 transition-colors duration-300 hover:bg-foreground hover:text-background cursor-pointer ${chipClass}`}
-          >
-            {item.icon}
-            <span className="text-[13.5px]">{item.label}</span>
-          </div>
-        ))}
-      </div>
-    </div>
+const StackCard = ({ title, items }: { title: string; items: IStack[] }) => (
+  <div className="border rounded-xl p-5">
+    <span className="text-xl font-bold">{title}</span>
+    {/* Plain labels, not chips — nothing here is clickable, so nothing should look it. */}
+    <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-3.5">
+      {items.map((item) => (
+        <li
+          key={item.label}
+          className="flex items-center gap-2 text-muted-foreground"
+        >
+          <span className="shrink-0 text-foreground/70">{item.icon}</span>
+          <span className="text-[13.5px]">{item.label}</span>
+        </li>
+      ))}
+    </ul>
   </div>
 );
 
@@ -38,16 +29,8 @@ const StackPanels = ({
   toolsAndOthers,
 }: IStackPanels) => (
   <>
-    <StackCard
-      title="Languages & Frameworks"
-      items={languagesAndFrameworks}
-      chipClass="bg-slate-800"
-    />
-    <StackCard
-      title="Tools & Others"
-      items={toolsAndOthers}
-      chipClass="bg-stone-800"
-    />
+    <StackCard title="Languages & Frameworks" items={languagesAndFrameworks} />
+    <StackCard title="Tools & Others" items={toolsAndOthers} />
   </>
 );
 
